@@ -28,13 +28,13 @@ def _render_receipt_image_bytes(image_format: str) -> bytes:
         "123 Market St, San Francisco",
         "Date: 2026-11-24",
         "------------------------------",
-        "Caffe Latte             6.50",
-        "Almond Croissant        5.25",
+        "Caffe Latte            $ 6.50",
+        "Almond Croissant       $ 5.25",
         "------------------------------",
-        "Subtotal               11.75",
-        "Sales Tax               1.00",
-        "Tip                     2.00",
-        "Grand Total            14.75",
+        "Subtotal              $ 11.75",
+        "Sales Tax              $ 1.00",
+        "Tip                    $ 2.00",
+        "Grand Total           $ 14.75",
     ]
     y = 40
     for line in lines:
@@ -120,6 +120,8 @@ def test_upload_png_receipt_and_ocr_extraction(api_client):
     assert "BLUEBOTTLE" in normalized_merchant
     assert data["date"] == "2026-11-24"
     assert data["total_amount"] == 14.75
+    assert data["currency"] == "USD"
+    assert data["extracted_json"]["currency"] == "USD"
     assert data["extracted_json"]["subtotal"] == 11.75
     assert data["extracted_json"]["tax"] == 1.0
     assert data["extracted_json"]["tip"] == 2.0
@@ -229,5 +231,40 @@ def test_missing_fields_preserved_as_null_and_flagged(api_client):
     data = resp.json()
     assert data["status"] == "Needs Review"
     assert data["total_amount"] is None
+    assert data["currency"] is None
     assert data["date"] is None
     assert "total_amount" in data["extracted_json"]["uncertain_fields"]
+
+
+def test_inr_indian_receipt_currency_detection(api_client):
+    client, _, _ = api_client
+    doc = pymupdf.open()
+    page = doc.new_page(width=420, height=560)
+    lines = [
+        "CHAI POINT GURUGRAM",
+        "Date: 2026-11-26",
+        "Masala Chai Flask           Rs. 250.00",
+        "Samosa Box                  Rs. 85.75",
+        "Assorted Snacks             Rs. 1,499.50",
+        "Total Amount                Rs. 1,835.25",
+    ]
+    y = 60
+    for line in lines:
+        page.insert_text((40, y), line, fontsize=12)
+        y += 30
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    resp = client.post(
+        "/upload",
+        files={"file": ("inr_receipt.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["currency"] == "INR"
+    assert data["extracted_json"]["currency"] == "INR"
+    assert data["total_amount"] == 1835.25
+    assert len(data["extracted_json"]["line_items"]) == 3
+    assert data["extracted_json"]["line_items"][0]["price"] == 250.0
+    assert data["extracted_json"]["line_items"][1]["price"] == 85.75
+    assert data["extracted_json"]["line_items"][2]["price"] == 1499.50

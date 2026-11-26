@@ -52,6 +52,7 @@ def _migrate_receipts_table() -> None:
         ("status", "VARCHAR(32) NOT NULL DEFAULT 'Processed'"),
         ("error_message", "TEXT"),
         ("stored_filename", "VARCHAR(255)"),
+        ("currency", "VARCHAR(8)"),
     ]
     with engine.begin() as conn:
         for col_name, col_def in migrations:

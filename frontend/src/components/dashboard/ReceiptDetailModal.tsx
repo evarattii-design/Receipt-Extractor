@@ -296,7 +296,10 @@ function ReceiptDetailForm({
             step="0.01"
             value={totalAmount}
             onChange={(e) => setTotalAmount(e.target.value)}
-            placeholder={formatCurrency(receipt.total_amount)}
+            placeholder={formatCurrency(
+              receipt.total_amount,
+              receipt.currency || ext.currency,
+            )}
             className="font-semibold tabular-nums"
           />
         </div>

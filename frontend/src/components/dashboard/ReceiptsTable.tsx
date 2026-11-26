@@ -200,7 +200,7 @@ export function ReceiptsTable({
                     {formatDate(r.date)}
                   </td>
                   <td className="px-5 py-3.5 text-right font-semibold tabular-nums">
-                    {formatCurrency(r.total_amount)}
+                    {formatCurrency(r.total_amount, r.currency || r.extracted_json?.currency)}
                   </td>
                   <td className="px-5 py-3.5">
                     <StatusBadge status={r.status} />

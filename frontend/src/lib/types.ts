@@ -28,6 +28,7 @@ export interface ReceiptRecord {
   merchant_name: string | null;
   date: string | null;
   total_amount: number | null;
+  currency?: string | null;
   status: ReceiptStatus;
   error_message: string | null;
   extracted_json: ExtractedReceiptData;
@@ -44,6 +45,7 @@ export interface ReceiptUpdatePayload {
   merchant_name?: string | null;
   date?: string | null;
   total_amount?: number | null;
+  currency?: string | null;
   status?: ReceiptStatus;
   extracted_json?: ExtractedReceiptData;
 }

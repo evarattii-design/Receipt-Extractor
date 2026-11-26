@@ -22,6 +22,7 @@ export function ExtractionResultCard({
     tip: null,
     total_amount: null,
   };
+  const currency = receipt.currency || ext.currency;
   const items = ext.line_items ?? [];
   const warnings = ext.warnings ?? [];
 
@@ -64,7 +65,7 @@ export function ExtractionResultCard({
         <div>
           <p className="text-xs text-muted-foreground">Grand Total</p>
           <p className="text-lg font-bold tabular-nums">
-            {formatCurrency(receipt.total_amount)}
+            {formatCurrency(receipt.total_amount, currency)}
           </p>
         </div>
       </div>
@@ -83,7 +84,7 @@ export function ExtractionResultCard({
               <li key={idx} className="flex items-center justify-between gap-2">
                 <span className="truncate">{item.name}</span>
                 <span className="shrink-0 font-medium tabular-nums">
-                  {formatCurrency(item.price)}
+                  {formatCurrency(item.price, currency)}
                 </span>
               </li>
             ))}
@@ -98,15 +99,15 @@ export function ExtractionResultCard({
         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
           <div>
             <span className="text-muted-foreground">Subtotal: </span>
-            <span className="font-medium tabular-nums">{formatCurrency(ext.subtotal)}</span>
+            <span className="font-medium tabular-nums">{formatCurrency(ext.subtotal, currency)}</span>
           </div>
           <div>
             <span className="text-muted-foreground">Tax: </span>
-            <span className="font-medium tabular-nums">{formatCurrency(ext.tax)}</span>
+            <span className="font-medium tabular-nums">{formatCurrency(ext.tax, currency)}</span>
           </div>
           <div>
             <span className="text-muted-foreground">Tip: </span>
-            <span className="font-medium tabular-nums">{formatCurrency(ext.tip)}</span>
+            <span className="font-medium tabular-nums">{formatCurrency(ext.tip, currency)}</span>
           </div>
         </div>
       </div>

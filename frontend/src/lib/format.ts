@@ -1,11 +1,46 @@
-export function formatCurrency(amount: number | null | undefined): string {
+export const CURRENCY_SYMBOLS: Record<string, string> = {
+  INR: "₹",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+};
+
+export function formatCurrency(
+  amount: number | null | undefined,
+  currencyCode?: string | null,
+): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) {
     return "—";
   }
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount);
+  const cleanCurrency = (currencyCode || "").toUpperCase().trim();
+  const symbol = CURRENCY_SYMBOLS[cleanCurrency];
+
+  if (cleanCurrency === "INR") {
+    // Format according to Indian numbering system (e.g. ₹1,499.50)
+    const formatted = new Intl.NumberFormat("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+    return `₹${formatted}`;
+  }
+
+  if (cleanCurrency === "USD" || cleanCurrency === "EUR" || cleanCurrency === "GBP") {
+    return new Intl.NumberFormat(
+      cleanCurrency === "EUR" ? "de-DE" : cleanCurrency === "GBP" ? "en-GB" : "en-US",
+      {
+        style: "currency",
+        currency: cleanCurrency,
+      },
+    ).format(amount);
+  }
+
+  // If currency is known symbol
+  if (symbol) {
+    return `${symbol}${amount.toFixed(2)}`;
+  }
+
+  // If no currency detected, show plain number without fabricating a dollar sign
+  return amount.toFixed(2);
 }
 
 export function formatDate(value: string | null | undefined): string {

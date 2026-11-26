@@ -18,6 +18,7 @@ class Receipt(Base):
     merchant_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
     date: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     total_amount: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    currency: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="Processed", server_default="Processed")
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     extracted_json: Mapped[Optional[Any]] = mapped_column(JSON, nullable=True, default=dict)

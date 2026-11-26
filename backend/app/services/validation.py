@@ -96,7 +96,7 @@ def validate_and_finalize(
         "tax": tax,
         "tip": tip,
         "total_amount": total_amount,
-        "currency": parsed.get("currency") or "USD",
+        "currency": parsed.get("currency"),
         "extraction_method": extraction_method,
         "ocr_confidence": ocr_confidence,
         "uncertain_fields": deduped_uncertain,

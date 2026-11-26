@@ -119,6 +119,12 @@ export default function HomePage() {
   const processedCount = receipts.filter((r) => r.status === "Processed").length;
   const averageExpense = withTotals.length ? totalExpenses / withTotals.length : 0;
 
+  // Only show single total currency if all receipts share the exact same currency, else show plain number or mix
+  const currencies = new Set(
+    withTotals.map((r) => r.currency || r.extracted_json?.currency).filter(Boolean),
+  );
+  const commonCurrency = currencies.size === 1 ? Array.from(currencies)[0] : null;
+
   return (
     <div className="min-h-screen bg-background">
       <Sidebar active={section} onSelect={setSection} />
@@ -158,7 +164,7 @@ export default function HomePage() {
             <div className="grid gap-4 sm:grid-cols-3">
               <StatCard
                 label="Total Expenses"
-                value={loading ? "—" : formatCurrency(totalExpenses)}
+                value={loading ? "—" : formatCurrency(totalExpenses, commonCurrency)}
                 hint={`Across ${withTotals.length} receipts with totals`}
                 icon={DollarSign}
               />
@@ -170,7 +176,7 @@ export default function HomePage() {
               />
               <StatCard
                 label="Average Expense"
-                value={loading ? "—" : formatCurrency(averageExpense)}
+                value={loading ? "—" : formatCurrency(averageExpense, commonCurrency)}
                 hint="Per receipt with total"
                 icon={TrendingUp}
               />

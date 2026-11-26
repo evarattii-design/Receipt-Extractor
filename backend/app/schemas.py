@@ -48,6 +48,7 @@ class ReceiptBase(BaseModel):
     merchant_name: Optional[str] = Field(default=None, max_length=255)
     date: DateStr = None
     total_amount: Optional[float] = None
+    currency: Optional[str] = Field(default=None, max_length=8)
     status: ReceiptStatus = "Processed"
     error_message: Optional[str] = None
     extracted_json: JsonPayload = Field(default_factory=dict)
@@ -64,6 +65,7 @@ class ReceiptUpdate(BaseModel):
     merchant_name: Optional[str] = Field(default=None, max_length=255)
     date: DateStr = None
     total_amount: Optional[float] = None
+    currency: Optional[str] = Field(default=None, max_length=8)
     status: Optional[ReceiptStatus] = None
     error_message: Optional[str] = None
     extracted_json: JsonPayload = None

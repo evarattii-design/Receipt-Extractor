@@ -72,6 +72,7 @@ async def upload_receipt(
         merchant_name=extracted_json.get("merchant_name"),
         date=extracted_json.get("date"),
         total_amount=extracted_json.get("total_amount"),
+        currency=extracted_json.get("currency"),
         status=receipt_status,
         error_message=None,
         extracted_json=extracted_json,
@@ -119,6 +120,8 @@ def _apply_receipt_update(receipt: Receipt, payload: ReceiptUpdate, db: Session)
             synced["date"] = receipt.date
         if "total_amount" in updates:
             synced["total_amount"] = receipt.total_amount
+        if "currency" in updates:
+            synced["currency"] = receipt.currency
         receipt.extracted_json = synced
 
     db.commit()
